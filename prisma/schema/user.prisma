@@ -1,0 +1,62 @@
+model Account {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  password   String
+  needPassChange Boolean @default(true)
+
+  isVerified Boolean  @default(false)
+  isBanned   Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lastLogin DateTime?
+
+  member     Member?
+  moderator Moderator?
+  admin     Admin?
+
+  @@map("accounts")
+}
+
+
+model Member {
+  id        String  @id @default(uuid())
+  accountId String @unique
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  username  String @unique
+  avatar   String?
+  bio      String?
+
+  points   Int @default(0)
+  level    Int @default(1)
+
+  
+
+  joinedAt DateTime @default(now())
+
+  @@map("members")
+}
+ 
+model Moderator {
+  id        String  @id @default(uuid())
+  accountId String @unique
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  title     String? // e.g. "Contest Manager", "Content Moderator"
+
+  createdAt DateTime @default(now())
+
+  @@map("moderators")
+}
+
+model Admin {
+  id        String  @id @default(uuid())
+  accountId String @unique
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  superAdmin Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("admins")
+}
